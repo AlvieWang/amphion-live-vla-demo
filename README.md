@@ -2,12 +2,15 @@
 
 展示名称：Amphion live VLA。底层模型：FlexiSLM-7B＋UniVLA。
 
-2026-11-27。基于 `AlvieWang/flexislm-univla-demo` 的独立本地检出。
+2026-11-27。展示网页仓库：`AlvieWang/amphion-live-vla-demo`。
+
+- 展示网址：[Amphion live VLA](https://alviewang.github.io/amphion-live-vla-demo/)
+- 项目仓库：[AmphionTeam/AmphionLive](https://github.com/AmphionTeam/AmphionLive)
 
 ## 本地打开
 
 ```bash
-cd flexislm-univla-demo
+cd amphion-live-vla-demo
 python3 serve.py --port 8770
 ```
 
@@ -34,7 +37,7 @@ python3 serve.py --port 8770
 
 ## 文件位置
 
-- 仓库根目录：`flexislm-univla-demo/`。
+- 仓库根目录：`amphion-live-vla-demo/`。
 - 首页：`index.html`、`style.css`、`app.js`。
 - 播放状态：`player.mjs`。
 - 本地服务：`serve.py`，Python标准库，无需安装依赖。
