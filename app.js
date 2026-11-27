@@ -117,7 +117,8 @@ function selectMode(mode) {
   $('media-badge').textContent = replay ? '历史操作记录' : '现场后端未连接';
   $('source-label').textContent = replay ? 'expanded300 · 历史模型自主执行' : '等待当前会话 · 不播放历史画面';
   $('instruction-label').textContent = replay ? 'ELLSA 同任务指令录音' : '任务口令示例 · 不是识别结果';
-  $('instruction-note').textContent = replay ? '同任务官方录音，非已核验的当次同步音轨。' : '录音按钮只采集声音，不推断任务或停止意图。';
+  $('instruction-note').hidden = replay;
+  $('instruction-note').textContent = replay ? '' : '录音按钮只采集声音，不推断任务或停止意图。';
   $('mode-explanation').textContent = replay ? '当前为 2026-11-03 操作记录，不是现场运行。' : '本地界面预览 · 尚未接入模型、实时画面和执行控制。';
   $('panel-status').textContent = replay ? '已保存的真实操作' : '等待模型连接';
   notice(''); renderFrame(); renderAct();
