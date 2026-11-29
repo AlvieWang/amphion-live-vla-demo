@@ -1,4 +1,7 @@
 import { Playback, validateManifest } from './player.mjs';
+import { PageLanguage } from './assets/i18n.mjs';
+
+const i18n = new PageLanguage();
 
 const $ = id => document.getElementById(id);
 const player = new Playback();
@@ -10,7 +13,7 @@ let manifest, active = 'bowl', act = 'observe', timer, speed = 1;
 let introPhase = 'idle', introToken = 0;
 let hold = false, askingPermission = false, recorder, stream, recordTimer, recordingURL, discardRecording = false;
 
-function notice(message) { $('notice').textContent = message; $('notice').hidden = !message; }
+function notice(message) { i18n.text($('notice'), message); $('notice').hidden = !message; }
 function setTabs(selector, key, value) {
   document.querySelectorAll(selector).forEach(button => {
     const selected = button.dataset[key] === value;
@@ -23,20 +26,20 @@ function renderFrame() {
   const historical = player.mode === 'replay';
   const imagePath = new URL(frame.src, location.href).href;
   if ($('rollout').src !== imagePath) $('rollout').src = frame.src;
-  $('rollout').alt = `${cases[active].title.replace('\n', '')}：历史记录第 ${player.frame + 1} 帧`;
+  i18n.attribute($('rollout'), 'alt', `${cases[active].title.replace('\n', '')}：历史记录第 ${player.frame + 1} 帧`);
   $('rollout').hidden = !historical || player.comparing;
   $('compare-grid').hidden = !historical || !player.comparing;
   $('live-placeholder').hidden = historical;
   $('center-play').hidden = !historical || player.playing || player.comparing || introPhase === 'playing';
   $('frame-stamp').hidden = !historical || player.comparing;
-  $('frame-stamp').textContent = `KEYFRAME ${String(player.frame + 1).padStart(2, '0')} / ${player.count}`;
-  $('frame-count').textContent = `${player.frame + 1} / ${player.count} 帧`;
+  i18n.text($('frame-stamp'), `KEYFRAME ${String(player.frame + 1).padStart(2, '0')} / ${player.count}`);
+  i18n.text($('frame-count'), `${player.frame + 1} / ${player.count} 帧`);
   $('scrubber').value = player.frame;
   $('outcome').hidden = !historical || player.comparing || player.frame !== player.count - 1 || item.report.success !== true;
   $('play-toggle').querySelector('use').setAttribute('href', player.playing || introPhase === 'playing' ? '#i-pause' : '#i-play');
-  $('play-toggle').querySelector('span').textContent = introPhase === 'playing' ? '暂停录音' : introPhase === 'paused' ? '继续录音' : player.playing ? '暂停回放' : player.frame === player.count - 1 ? '重新听令与操作' : introPhase === 'idle' && player.frame === 0 ? '播放完整演示' : '继续操作回放';
+  i18n.text($('play-toggle').querySelector('span'), introPhase === 'playing' ? '暂停录音' : introPhase === 'paused' ? '继续录音' : player.playing ? '暂停回放' : player.frame === player.count - 1 ? '重新听令与操作' : introPhase === 'idle' && player.frame === 0 ? '播放完整演示' : '继续操作回放');
   $('compare-toggle').setAttribute('aria-pressed', String(player.comparing));
-  $('compare-toggle').textContent = player.comparing ? '返回回放' : '前后对照';
+  i18n.text($('compare-toggle'), player.comparing ? '返回回放' : '前后对照');
   renderPrelude();
 }
 function audioTime(value) { return `0:${String(Math.floor(Number.isFinite(value) ? value : 0)).padStart(2, '0')}`; }
@@ -45,10 +48,10 @@ function renderPrelude() {
   const audio = $('instruction-audio');
   const duration = manifest.cases[active].instruction_audio.duration_seconds;
   $('audio-progress').value = (audio.currentTime || 0) / duration;
-  $('audio-time').textContent = `${audioTime(audio.currentTime)} / ${audioTime(duration)}`;
+  i18n.text($('audio-time'), `${audioTime(audio.currentTime)} / ${audioTime(duration)}`);
   $('audio-toggle').querySelector('use').setAttribute('href', introPhase === 'playing' ? '#i-pause' : '#i-play');
-  $('audio-toggle').setAttribute('aria-label', introPhase === 'playing' ? '暂停任务录音' : introPhase === 'paused' ? '继续任务录音' : '播放任务录音');
-  $('audio-stage').textContent = introPhase === 'playing' ? '正在播放指令录音' : introPhase === 'paused' ? '指令录音已暂停' : introPhase === 'ready' ? '录音已播完 · 操作回放' : '先播放录音，再播放操作';
+  i18n.attribute($('audio-toggle'), 'aria-label', introPhase === 'playing' ? '暂停任务录音' : introPhase === 'paused' ? '继续任务录音' : '播放任务录音');
+  i18n.text($('audio-stage'), introPhase === 'playing' ? '正在播放指令录音' : introPhase === 'paused' ? '指令录音已暂停' : introPhase === 'ready' ? '录音已播完 · 操作回放' : '先播放录音，再播放操作');
   $('sequence-audio').classList.toggle('current', ['idle', 'playing', 'paused'].includes(introPhase) && player.frame === 0);
   $('sequence-action').classList.toggle('current', (introPhase === 'ready' || player.frame > 0) && player.frame < player.count - 1);
   $('sequence-result').classList.toggle('current', player.frame === player.count - 1);
@@ -95,17 +98,17 @@ function selectCase(key) {
   if (!manifest || !cases[key]) return;
   clearTimeout(timer); resetPrelude(); stopRecording(false); active = key;
   const item = manifest.cases[key]; player.load(item.frames.length);
-  $('task-title').textContent = cases[key].title; $('task-title').style.whiteSpace = 'pre-line';
-  $('task-description').textContent = cases[key].description;
-  $('task-id').textContent = `TASK ${String(item.report.task_index).padStart(2, '0')}`;
-  $('instruction').textContent = item.report.task.charAt(0).toUpperCase() + item.report.task.slice(1) + '.';
+  i18n.text($('task-title'), cases[key].title); $('task-title').style.whiteSpace = 'pre-line';
+  i18n.text($('task-description'), cases[key].description);
+  i18n.text($('task-id'), `TASK ${String(item.report.task_index).padStart(2, '0')}`);
+  i18n.text($('instruction'), item.report.task.charAt(0).toUpperCase() + item.report.task.slice(1) + '.');
   $('instruction-audio').src = item.instruction_audio.src;
   $('instruction-audio').load();
   $('scrubber').max = item.frames.length - 1;
   $('compare-start').src = `assets/${key}-start.png`; $('compare-end').src = `assets/${key}-final.png`;
   $('report-link').href = `assets/${key}-report.json`;
-  $('technical-case').textContent = `LIBERO-GOAL · task ${item.report.task_index} · init ${item.report.init_index} · seed ${item.report.seed}`;
-  $('technical-chunks').textContent = item.report.action_chunks;
+  i18n.text($('technical-case'), `LIBERO-GOAL · task ${item.report.task_index} · init ${item.report.init_index} · seed ${item.report.seed}`);
+  i18n.text($('technical-chunks'), item.report.action_chunks);
   renderAct(); renderFrame();
 }
 function selectMode(mode) {
@@ -114,30 +117,30 @@ function selectMode(mode) {
   const replay = mode === 'replay';
   $('replay-controls').hidden = !replay; $('live-controls').hidden = replay;
   $('instruction-playback').hidden = !replay; $('sequence-strip').hidden = !replay;
-  $('media-badge').textContent = replay ? '历史操作记录' : '现场后端未连接';
-  $('source-label').textContent = replay ? 'expanded300 · 历史模型自主执行' : '等待当前会话 · 不播放历史画面';
-  $('instruction-label').textContent = replay ? 'ELLSA 同任务指令录音' : '任务口令示例 · 不是识别结果';
+  i18n.text($('media-badge'), replay ? '历史操作记录' : '现场后端未连接');
+  i18n.text($('source-label'), replay ? 'expanded300 · 历史模型自主执行' : '等待当前会话 · 不播放历史画面');
+  i18n.text($('instruction-label'), replay ? 'ELLSA 同任务指令录音' : '任务口令示例 · 不是识别结果');
   $('instruction-note').hidden = replay;
-  $('instruction-note').textContent = replay ? '' : '录音按钮只采集声音，不推断任务或停止意图。';
-  $('mode-explanation').textContent = replay ? '当前为 2026-11-03 操作记录，不是现场运行。' : '本地界面预览 · 尚未接入模型、实时画面和执行控制。';
-  $('panel-status').textContent = replay ? '已保存的真实操作' : '等待模型连接';
+  i18n.text($('instruction-note'), replay ? '' : '录音按钮只采集声音，不推断任务或停止意图。');
+  i18n.text($('mode-explanation'), replay ? '当前为 2026-11-03 操作记录，不是现场运行。' : '本地界面预览 · 尚未接入模型、实时画面和执行控制。');
+  i18n.text($('panel-status'), replay ? '已保存的真实操作' : '等待模型连接');
   notice(''); renderFrame(); renderAct();
 }
 function renderAct() {
   const observing = act === 'observe', replay = player.mode === 'replay';
   setTabs('[data-act]', 'act', act); $('act-content').setAttribute('aria-labelledby', `act-${act}`);
   $('act-icon').querySelector('use').setAttribute('href', observing ? '#i-chat' : '#i-stop');
-  $('act-title').textContent = observing ? '动作改变画面，回答跟随状态' : '新的停止意图，介入当前执行';
-  $('example-text').textContent = observing ? cases[active].question : 'Stop.';
-  $('output-label').textContent = observing ? '模型原始回答' : '模型停止意图 / 执行取消事件';
-  $('raw-output').textContent = replay
+  i18n.text($('act-title'), observing ? '动作改变画面，回答跟随状态' : '新的停止意图，介入当前执行');
+  i18n.text($('example-text'), observing ? cases[active].question : 'Stop.');
+  i18n.text($('output-label'), observing ? '模型原始回答' : '模型停止意图 / 执行取消事件');
+  i18n.text($('raw-output'), replay
     ? observing ? '这段历史操作记录没有问答输出。' : '这段历史操作记录没有语音停止事件。'
-    : observing ? '尚未收到模型回答。' : '尚未产生模型意图或取消事件。';
-  $('output-note').textContent = observing ? '现场接通后展示原文及其所依据的画面。' : '播放暂停不等于机器人停止；人工急停单独标记。';
+    : observing ? '尚未收到模型回答。' : '尚未产生模型意图或取消事件。');
+  i18n.text($('output-note'), observing ? '现场接通后展示原文及其所依据的画面。' : '播放暂停不等于机器人停止；人工急停单独标记。');
 }
 function showScript() {
   const observing = act === 'observe';
-  $('script-title').textContent = observing ? '第一幕 · 操作与问答' : '第二幕 · 停止介入';
+  i18n.text($('script-title'), observing ? '第一幕 · 操作与问答' : '第二幕 · 停止介入');
   const steps = observing ? [
     ['用声音下达任务', $('instruction').textContent],
     ['动作过程中提问', `说出 “${cases[active].question}”。模型读取提问对应的真实视觉快照，回答原文与快照一起显示。`],
@@ -149,11 +152,11 @@ function showScript() {
   ];
   $('script-steps').replaceChildren(...steps.map(([title, text]) => {
     const li = document.createElement('li'), strong = document.createElement('strong');
-    strong.textContent = title; li.append(strong, document.createTextNode(text)); return li;
+    i18n.text(strong, title); li.append(strong, i18n.textNode(text)); return li;
   }));
-  $('script-boundary').textContent = observing
+  i18n.text($('script-boundary'), observing
     ? '当前问答尚未接通；已有底层抽屉的离线问答结果不能当作上层抽屉的现场能力。'
-    : '当前语音取消尚未接通；制动不等于完全静止，也不代表动作分支已学会自主停止。';
+    : '当前语音取消尚未接通；制动不等于完全静止，也不代表动作分支已学会自主停止。');
   $('script-dialog').showModal();
 }
 function wireTabs(selector, key, callback) {
@@ -193,7 +196,7 @@ $('expand-view').addEventListener('click', async () => {
 });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') $('viewer').classList.remove('is-expanded'); });
 $('connect-runtime').addEventListener('click', async () => {
-  const button = $('connect-runtime'); button.disabled = true; button.textContent = '检查中…';
+  const button = $('connect-runtime'); button.disabled = true; i18n.text(button, '检查中…');
   const abort = new AbortController(), timeout = setTimeout(() => abort.abort(), 5000);
   try {
     const response = await fetch('api/runtime/status', { signal: abort.signal, cache: 'no-store' });
@@ -201,10 +204,10 @@ $('connect-runtime').addEventListener('click', async () => {
     const status = await response.json();
     if (status.mode !== 'local_showcase' || status.runtime_connected !== false) throw new Error('接口契约不匹配');
     notice('本地服务正常。这个版本未连接 GPU3：准备场景、模型问答与语音取消暂不可用。');
-    $('runtime-detail').textContent = '本地服务正常 · 真实模型未连接';
+    i18n.text($('runtime-detail'), '本地服务正常 · 真实模型未连接');
   } catch (error) {
     notice(error.name === 'AbortError' ? '连接检查超时。请确认本地服务仍在运行。' : '无法读取现场后端。请通过 python3 serve.py 打开本地预览；本页不会将历史回放当作现场画面。');
-  } finally { clearTimeout(timeout); button.disabled = false; button.textContent = '重新检查连接'; }
+  } finally { clearTimeout(timeout); button.disabled = false; i18n.text(button, '重新检查连接'); }
 });
 
 // Browser microphone only. No transcription, intent inference, upload or robot action.
@@ -212,19 +215,19 @@ async function startRecording() {
   if (player.mode !== 'live' || askingPermission || recorder?.state === 'recording') return;
   hold = true; askingPermission = true;
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    $('record-status').textContent = '此浏览器不支持录音，或页面不是安全来源。请使用 localhost 上的新版本 Safari / Chrome。'; hold = false; askingPermission = false; return;
+    i18n.text($('record-status'), '此浏览器不支持录音，或页面不是安全来源。请使用 localhost 上的新版本 Safari / Chrome。'); hold = false; askingPermission = false; return;
   }
-  $('record-status').textContent = '正在请求麦克风权限；请在授权后继续按住按钮。';
+  i18n.text($('record-status'), '正在请求麦克风权限；请在授权后继续按住按钮。');
   let acquired;
   try {
     acquired = await navigator.mediaDevices.getUserMedia({ audio: true });
-    if (!hold || player.mode !== 'live') { acquired.getTracks().forEach(track => track.stop()); $('record-status').textContent = '权限已处理。重新按住按钮开始录音。'; return; }
+    if (!hold || player.mode !== 'live') { acquired.getTracks().forEach(track => track.stop()); i18n.text($('record-status'), '权限已处理。重新按住按钮开始录音。'); return; }
     stream = acquired; discardRecording = false;
     const mimeType = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(type => MediaRecorder.isTypeSupported(type));
     const current = new MediaRecorder(stream, mimeType ? { mimeType } : undefined); recorder = current;
     const chunks = [];
     current.addEventListener('dataavailable', event => { if (event.data.size) chunks.push(event.data); });
-    current.addEventListener('error', () => { stopRecording(false); $('record-status').textContent = '浏览器录音失败。麦克风已关闭，可重新录制。'; });
+    current.addEventListener('error', () => { stopRecording(false); i18n.text($('record-status'), '浏览器录音失败。麦克风已关闭，可重新录制。'); });
     current.addEventListener('stop', () => {
       acquired.getTracks().forEach(track => track.stop());
       if (discardRecording || !chunks.length || player.mode !== 'live') return;
@@ -233,14 +236,14 @@ async function startRecording() {
       recordingURL = URL.createObjectURL(blob); $('record-audio').src = recordingURL;
       $('download-recording').href = recordingURL;
       $('download-recording').download = `microphone-recording.${blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm'}`;
-      $('record-preview').hidden = false; $('record-status').textContent = '录音已保留在当前浏览器，可试听或保存。未发送给模型。';
+      $('record-preview').hidden = false; i18n.text($('record-status'), '录音已保留在当前浏览器，可试听或保存。未发送给模型。');
     });
-    current.start(); $('record-button').classList.add('is-recording'); $('record-button').querySelector('span').textContent = '松开结束';
-    $('record-status').textContent = '正在录制本机声音，最长 10 秒。仅本地试听。';
+    current.start(); $('record-button').classList.add('is-recording'); i18n.text($('record-button').querySelector('span'), '松开结束');
+    i18n.text($('record-status'), '正在录制本机声音，最长 10 秒。仅本地试听。');
     recordTimer = setTimeout(() => stopRecording(true), 10000);
   } catch (error) {
     acquired?.getTracks().forEach(track => track.stop()); hold = false;
-    $('record-status').textContent = error.name === 'NotAllowedError' ? '麦克风权限未开启。请在浏览器的网站设置中允许麦克风后重试。' : error.name === 'NotFoundError' ? '没有找到麦克风，请检查音频设备。' : '麦克风无法启动，请检查设备是否被占用。';
+    i18n.text($('record-status'), error.name === 'NotAllowedError' ? '麦克风权限未开启。请在浏览器的网站设置中允许麦克风后重试。' : error.name === 'NotFoundError' ? '没有找到麦克风，请检查音频设备。' : '麦克风无法启动，请检查设备是否被占用。');
   } finally { askingPermission = false; }
 }
 function stopRecording(save) {
@@ -248,7 +251,7 @@ function stopRecording(save) {
   if (!save) discardRecording = true;
   if (recorder?.state === 'recording') recorder.stop();
   stream?.getTracks().forEach(track => track.stop()); stream = null;
-  $('record-button').classList.remove('is-recording'); $('record-button').querySelector('span').textContent = '按住说话';
+  $('record-button').classList.remove('is-recording'); i18n.text($('record-button').querySelector('span'), '按住说话');
 }
 $('record-button').addEventListener('pointerdown', event => { if (event.button !== 0) return; event.preventDefault(); $('record-button').setPointerCapture(event.pointerId); startRecording(); });
 $('record-button').addEventListener('pointerup', () => stopRecording(true));
