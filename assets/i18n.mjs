@@ -41,7 +41,7 @@ export const english = Object.freeze({
   '这段历史操作记录没有问答输出。': 'This recorded run has no question-answer output.',
   '现场接通后展示原文及其所依据的画面。': 'Once live, the original response will appear alongside the scene it refers to.',
   '查看本幕展示脚本': 'View this chapter’s script', '已保存的真实操作': 'Recorded robot execution', '原始记录': 'Source report',
-  '当前为 2026-11-03 操作记录，不是现场运行。': 'Recorded on Nov 3, 2026. This is a replay, not a live run.', '技术详情': 'Technical details',
+  '技术详情': 'Technical details',
   '意义说明 · WHY THIS MATTERS': 'WHY THIS MATTERS', '让语音理解，': 'From understanding speech ', '走向可执行的行动。': 'to taking action.',
   'Amphion live VLA 将内部音频表示与视觉、动作连接，让语音模型在视觉反馈下参与机器人的动作决策。': 'Amphion live VLA connects internal audio representations with vision and action, bringing the speech model into robot action decisions guided by visual feedback.',
   '已有证据': 'Evidence', '语音模型可以接入机器人操作': 'Speech models can participate in robot manipulation',

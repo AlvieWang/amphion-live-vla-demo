@@ -122,7 +122,8 @@ function selectMode(mode) {
   i18n.text($('instruction-label'), replay ? 'ELLSA 同任务指令录音' : '任务口令示例 · 不是识别结果');
   $('instruction-note').hidden = replay;
   i18n.text($('instruction-note'), replay ? '' : '录音按钮只采集声音，不推断任务或停止意图。');
-  i18n.text($('mode-explanation'), replay ? '当前为 2026-11-03 操作记录，不是现场运行。' : '本地界面预览 · 尚未接入模型、实时画面和执行控制。');
+  $('mode-note').hidden = replay;
+  i18n.text($('mode-explanation'), replay ? '' : '本地界面预览 · 尚未接入模型、实时画面和执行控制。');
   i18n.text($('panel-status'), replay ? '已保存的真实操作' : '等待模型连接');
   notice(''); renderFrame(); renderAct();
 }
